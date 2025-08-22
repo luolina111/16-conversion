@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>字符串与16进制转换工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .converter-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            border-radius: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            resize: vertical;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-clear {
+            background: linear-gradient(45deg, #ffecd2, #fcb69f);
+            color: #8b5a2b;
+        }
+
+        .btn-clear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(252, 182, 159, 0.3);
+        }
+
+        .example-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 4px solid #4facfe;
+        }
+
+        .example-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .example-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+
+        .example-content {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            color: #6c757d;
+            word-break: break-all;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd, #f1f8e9);
+            border: 1px solid #bbdefb;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .info-box h4 {
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .info-box li {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔄 字符串与16进制转换工具</h1>
+            <p>支持中文、英文及各种Unicode字符的相互转换</p>
+        </div>
+
+        <div class="content">
+            <!-- 字符串转16进制 -->
+            <div class="converter-section">
+                <h2 class="section-title">📝 字符串转16进制</h2>
+                <div class="input-group">
+                    <label for="stringInput">输入字符串（支持中文）：</label>
+                    <textarea 
+                        id="stringInput" 
+                        rows="4" 
+                        placeholder="请输入要转换的字符串，例如：Hello 你好世界！"
+                    ></textarea>
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="convertToHex()">
+                        🔢 转换为16进制
+                    </button>
+                    <button class="btn-clear" onclick="clearString()">
+                        🗑️ 清空
+                    </button>
+                </div>
+                <div class="input-group">
+                    <label for="hexOutput">16进制结果：</label>
+                    <textarea id="hexOutput" rows="4" readonly></textarea>
+                </div>
+            </div>
+
+            <!-- 16进制转字符串 -->
+            <div class="converter-section">
+                <h2 class="section-title">🔢 16进制转字符串</h2>
+                <div class="input-group">
+                    <label for="hexInput">输入16进制（可带0x前缀）：</label>
+                    <textarea 
+                        id="hexInput" 
+                        rows="4" 
+                        placeholder="请输入16进制字符串，例如：0x48656c6c6f20e4bda0e5a5bde4b896e7958c"
+                    ></textarea>
+                </div>
+                <div class="button-group">
+                    <button class="btn-secondary" onclick="convertToString()">
+                        📝 转换为字符串
+                    </button>
+                    <button class="btn-clear" onclick="clearHex()">
+                        🗑️ 清空
+                    </button>
+                </div>
+                <div class="input-group">
+                    <label for="stringOutput">字符串结果：</label>
+                    <textarea id="stringOutput" rows="4" readonly></textarea>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h4>🌟 功能特点</h4>
+                <ul>
+                    <li>完美支持中文、英文、数字、符号及各种Unicode字符</li>
+                    <li>使用UTF-8编码确保字符转换准确性</li>
+                    <li>支持0x前缀的16进制格式</li>
+                    <li>实时转换，操作简单便捷</li>
+                    <li>响应式设计，支持移动设备</li>
+                </ul>
+            </div>
+
+            <!-- 示例 -->
+            <div class="example-section">
+                <h3 style="margin-bottom: 20px; color: #333;">💡 转换示例</h3>
+                <div class="example-item">
+                    <div class="example-label">中文示例：</div>
+                    <div class="example-content">
+                        字符串: "你好世界" <br>
+                        16进制: 0xe4bda0e5a5bde4b896e7958c
+                    </div>
+                </div>
+                <div class="example-item">
+                    <div class="example-label">英文示例：</div>
+                    <div class="example-content">
+                        字符串: "Hello World" <br>
+                        16进制: 0x48656c6c6f20576f726c64
+                    </div>
+                </div>
+                <div class="example-item">
+                    <div class="example-label">混合示例：</div>
+                    <div class="example-content">
+                        字符串: "Hello 你好！" <br>
+                        16进制: 0x48656c6c6f20e4bda0e5a5bdefbc81
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 字符串转16进制 (支持中文)
+        function str2hex(str) {
+            if (str === '') {
+                return '';
+            }
+            
+            // 使用 TextEncoder 将字符串转换为 UTF-8 字节数组
+            const encoder = new TextEncoder();
+            const bytes = encoder.encode(str);
+            
+            // 将字节数组转换为16进制字符串
+            const hexArray = Array.from(bytes, byte => 
+                byte.toString(16).padStart(2, '0')
+            );
+            
+            return '0x' + hexArray.join('');
+        }
+
+        // 16进制转字符串 (支持中文)
+        function hex2str(hex) {
+            const trimedStr = hex.trim();
+            const rawStr = trimedStr.substr(0, 2).toLowerCase() === '0x'
+                ? trimedStr.substr(2)
+                : trimedStr;
+            
+            const len = rawStr.length;
+            if (len % 2 !== 0) {
+                throw new Error('16进制字符串格式错误！长度必须为偶数。');
+            }
+            
+            // 检查是否包含非16进制字符
+            if (!/^[0-9a-fA-F]*$/.test(rawStr)) {
+                throw new Error('16进制字符串包含无效字符！只能包含0-9和A-F。');
+            }
+            
+            // 将16进制字符串转换为字节数组
+            const bytes = new Uint8Array(len / 2);
+            for (let i = 0; i < len; i += 2) {
+                bytes[i / 2] = parseInt(rawStr.substr(i, 2), 16);
+            }
+            
+            // 使用 TextDecoder 将字节数组转换为 UTF-8 字符串
+            const decoder = new TextDecoder('utf-8');
+            return decoder.decode(bytes);
+        }
+
+        // 字符串转16进制的界面函数
+        function convertToHex() {
+            const input = document.getElementById('stringInput').value;
+            const output = document.getElementById('hexOutput');
+            
+            try {
+                if (input.trim() === '') {
+                    output.value = '';
+                    return;
+                }
+                
+                const result = str2hex(input);
+                output.value = result;
+                
+                // 添加转换完成的视觉反馈
+                output.style.backgroundColor = '#e8f5e8';
+                setTimeout(() => {
+                    output.style.backgroundColor = '#fafbfc';
+                }, 500);
+                
+            } catch (error) {
+                output.value = '转换错误: ' + error.message;
+                output.style.backgroundColor = '#ffe8e8';
+                setTimeout(() => {
+                    output.style.backgroundColor = '#fafbfc';
+                }, 2000);
+            }
+        }
+
+        // 16进制转字符串的界面函数
+        function convertToString() {
+            const input = document.getElementById('hexInput').value;
+            const output = document.getElementById('stringOutput');
+            
+            try {
+                if (input.trim() === '') {
+                    output.value = '';
+                    return;
+                }
+                
+                const result = hex2str(input);
+                output.value = result;
+                
+                // 添加转换完成的视觉反馈
+                output.style.backgroundColor = '#e8f5e8';
+                setTimeout(() => {
+                    output.style.backgroundColor = '#fafbfc';
+                }, 500);
+                
+            } catch (error) {
+                output.value = '转换错误: ' + error.message;
+                output.style.backgroundColor = '#ffe8e8';
+                setTimeout(() => {
+                    output.style.backgroundColor = '#fafbfc';
+                }, 2000);
+            }
+        }
+
+        // 清空字符串输入区域
+        function clearString() {
+            document.getElementById('stringInput').value = '';
+            document.getElementById('hexOutput').value = '';
+        }
+
+        // 清空16进制输入区域
+        function clearHex() {
+            document.getElementById('hexInput').value = '';
+            document.getElementById('stringOutput').value = '';
+        }
+
+        // 添加实时转换功能
+        document.getElementById('stringInput').addEventListener('input', function() {
+            if (this.value.trim() !== '') {
+                convertToHex();
+            } else {
+                document.getElementById('hexOutput').value = '';
+            }
+        });
+
+        document.getElementById('hexInput').addEventListener('input', function() {
+            if (this.value.trim() !== '') {
+                convertToString();
+            } else {
+                document.getElementById('stringOutput').value = '';
+            }
+        });
+
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('字符串与16进制转换工具已就绪！');
+        });
+    </script>
+</body>
+</html>
